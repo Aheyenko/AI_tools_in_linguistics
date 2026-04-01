@@ -1,0 +1,38 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+    <meta charset="UTF-8">
+    <title>TTS Додаток</title>
+    <style>
+        body { font-family: sans-serif; max-width: 600px; margin: 50px auto; text-align: center; }
+        textarea { width: 100%; height: 150px; margin-bottom: 20px; padding: 10px; }
+        button { padding: 10px 20px; cursor: pointer; background: #007bff; color: white; border: none; border-radius: 5px; }
+    </style>
+</head>
+<body>
+    <h1>Перетворення тексту в мовлення</h1>
+    <textarea id="textInput" placeholder="Введіть текст тут..."></textarea>
+    <br>
+    <button onclick="convertText()">Перетворити в звук</button>
+    <div id="audioPlayer" style="margin-top: 20px;"></div>
+
+    <script>
+        async function convertText() {
+            const text = document.getElementById('textInput').value;
+            const response = await fetch('/synthesize', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+                body: `text=${encodeURIComponent(text)}`
+            });
+            const data = await response.json();
+            
+            if (data.audio_url) {
+                document.getElementById('audioPlayer').innerHTML = `
+                    <audio controls autoplay>
+                        <source src="${data.audio_url}" type="audio/mpeg">
+                    </audio>`;
+            }
+        }
+    </script>
+</body>
+</html>
